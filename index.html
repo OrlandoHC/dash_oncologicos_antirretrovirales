@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero Directivo – Oncológicos y Antirretrovirales | IMSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --imss-green: #006838;
+  --imss-green-mid: #007A42;
+  --imss-green-light: #E8F4EE;
+  --imss-teal: #00A499;
+  --imss-red: #C0392B;
+  --imss-amber: #E67E22;
+  --imss-blue: #1A5276;
+  --neutral-50: #F8FAFC;
+  --neutral-100: #F1F5F9;
+  --neutral-200: #E2E8F0;
+  --neutral-300: #CBD5E1;
+  --neutral-400: #94A3B8;
+  --neutral-600: #475569;
+  --neutral-700: #334155;
+  --neutral-800: #1E293B;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--neutral-100);
+  color: var(--neutral-800);
+  min-height: 100vh;
+}
+
+/* ─── HEADER ─── */
+.site-header {
+  background: var(--imss-green);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 68px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.imss-badge {
+  width: 44px; height: 44px;
+  background: white;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--imss-green);
+  letter-spacing: -0.5px;
+}
+.header-title { color: white; }
+.header-title h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+}
+.header-title p {
+  font-size: 11px;
+  font-weight: 300;
+  opacity: 0.75;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.header-right { display: flex; align-items: center; gap: 20px; }
+.header-date {
+  font-size: 12px;
+  color: rgba(255,255,255,0.8);
+  font-weight: 500;
+  text-align: right;
+}
+.header-date span { font-size: 14px; color: white; font-weight: 600; display: block; }
+
+/* ─── MAIN ─── */
+.main-wrap { max-width: 1600px; margin: 0 auto; padding: 28px 24px 60px; }
+
+/* ─── TABS ─── */
+.tabs-bar {
+  display: flex;
+  gap: 4px;
+  background: white;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--neutral-200);
+  margin-bottom: 28px;
+  overflow-x: auto;
+}
+.tab-btn {
+  flex: 1;
+  min-width: 140px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--neutral-600);
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.tab-btn:hover { background: var(--imss-green-light); color: var(--imss-green); }
+.tab-btn.active {
+  background: var(--imss-green);
+  color: white;
+  box-shadow: 0 2px 8px rgba(0,104,56,0.3);
+}
+.tab-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+.tab-btn.active .tab-dot { opacity: 1; background: #7DFFB8; }
+
+/* ─── PANELS ─── */
+.panel { display: none; animation: fadeIn 0.25s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ─── KPI GRID ─── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--neutral-200);
+  border-left: 4px solid var(--imss-green);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.kpi-card.alert { border-left-color: var(--imss-red); }
+.kpi-card.warn { border-left-color: var(--imss-amber); }
+.kpi-card.info { border-left-color: var(--imss-teal); }
+.kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--neutral-400);
+  margin-bottom: 8px;
+}
+.kpi-value {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--neutral-800);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.kpi-sub { font-size: 11px; color: var(--neutral-400); }
+.kpi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 20px;
+  margin-top: 4px;
+}
+.kpi-badge.bad { background: #FEE2E2; color: var(--imss-red); }
+.kpi-badge.ok { background: #D1FAE5; color: #059669; }
+.kpi-badge.mid { background: #FEF3C7; color: #B45309; }
+
+/* ─── CHART GRID ─── */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.chart-card {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--neutral-200);
+}
+.chart-card.wide { grid-column: 1 / -1; }
+.chart-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--neutral-700);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.chart-sub {
+  font-size: 11px;
+  color: var(--neutral-400);
+  margin-bottom: 18px;
+}
+.chart-wrap { position: relative; height: 280px; }
+.chart-wrap.tall { height: 340px; }
+
+/* ─── SECTION TITLE ─── */
+.section-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--neutral-400);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--neutral-200);
+}
+
+/* ─── PROGRESS BARS ─── */
+.prog-list { display: flex; flex-direction: column; gap: 14px; }
+.prog-item {}
+.prog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 6px;
+}
+.prog-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--neutral-700);
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prog-pct {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--neutral-800);
+}
+.prog-bar-bg {
+  height: 8px;
+  background: var(--neutral-200);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.prog-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease;
+}
+
+/* ─── TABLE ─── */
+.table-wrap { overflow-x: auto; border-radius: 12px; box-shadow: var(--shadow-sm); border: 1px solid var(--neutral-200); }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  font-size: 12px;
+}
+.data-table thead th {
+  background: var(--imss-green);
+  color: white;
+  padding: 12px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.data-table thead th:hover { background: var(--imss-green-mid); }
+.data-table tbody tr:nth-child(even) { background: var(--neutral-50); }
+.data-table tbody tr:hover { background: var(--imss-green-light); }
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--neutral-100);
+  color: var(--neutral-700);
+  vertical-align: middle;
+}
+.data-table td.mono {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--neutral-800);
+}
+.badge-prog {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.badge-prog.arv { background: #DBEAFE; color: #1D4ED8; }
+.badge-prog.cdm { background: #FCE7F3; color: #9D174D; }
+.badge-prog.onc { background: #FEF3C7; color: #92400E; }
+.badge-nivel {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-nivel.n1 { background: #D1FAE5; color: #065F46; }
+.badge-nivel.n2 { background: #DBEAFE; color: #1E40AF; }
+.badge-nivel.n3 { background: #EDE9FE; color: #5B21B6; }
+.pct-cell { display: flex; align-items: center; gap: 8px; }
+.mini-bar { width: 48px; height: 6px; background: var(--neutral-200); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+.mini-fill { height: 100%; border-radius: 3px; }
+.num-red { color: var(--imss-red); font-weight: 700; }
+.num-amber { color: #B45309; font-weight: 700; }
+
+/* ─── FILTER BAR ─── */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.filter-select, .filter-input {
+  padding: 8px 14px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 8px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 12px;
+  color: var(--neutral-700);
+  background: white;
+  outline: none;
+}
+.filter-select:focus, .filter-input:focus { border-color: var(--imss-green); }
+.filter-input { flex: 1; min-width: 200px; }
+.filter-label { font-size: 11px; font-weight: 600; color: var(--neutral-400); text-transform: uppercase; }
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  justify-content: flex-end;
+}
+.page-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 6px;
+  background: white;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--neutral-600);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.page-btn:hover, .page-btn.active-page { background: var(--imss-green); color: white; border-color: var(--imss-green); }
+.page-btn:disabled { opacity: 0.4; cursor: default; }
+.page-info { font-size: 11px; color: var(--neutral-400); }
+
+/* ─── PROGRAM CARDS ─── */
+.prog-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 28px; }
+.prog-card {
+  background: white;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--neutral-200);
+  border-top: 5px solid;
+}
+.prog-card.arv-card { border-top-color: #1D4ED8; }
+.prog-card.cdm-card { border-top-color: #9D174D; }
+.prog-card.onc-card { border-top-color: #92400E; }
+.prog-card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--neutral-800);
+  margin-bottom: 4px;
+}
+.prog-card-sub { font-size: 11px; color: var(--neutral-400); margin-bottom: 18px; }
+.prog-stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--neutral-100); }
+.prog-stat-row:last-child { border-bottom: none; }
+.prog-stat-label { font-size: 12px; color: var(--neutral-600); }
+.prog-stat-val { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; color: var(--neutral-800); }
+.prog-stat-val.red { color: var(--imss-red); }
+.prog-stat-val.amber { color: var(--imss-amber); }
+
+/* ─── ALERTS PANEL ─── */
+.alerts-grid { display: flex; flex-direction: column; gap: 10px; }
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid;
+}
+.alert-item.danger { background: #FEF2F2; border-color: #FECACA; }
+.alert-item.warn-a { background: #FFFBEB; border-color: #FDE68A; }
+.alert-item.info-a { background: #EFF6FF; border-color: #BFDBFE; }
+.alert-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.alert-body {}
+.alert-title { font-size: 13px; font-weight: 700; color: var(--neutral-800); margin-bottom: 2px; }
+.alert-desc { font-size: 11px; color: var(--neutral-600); }
+
+/* ─── SUMMARY RIBBON ─── */
+.summary-ribbon {
+  background: linear-gradient(135deg, var(--imss-green) 0%, #004F2A 100%);
+  border-radius: 14px;
+  padding: 20px 28px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-md);
+}
+.ribbon-item { text-align: center; }
+.ribbon-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ribbon-lbl { font-size: 10px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px; }
+.ribbon-sep { width: 1px; height: 40px; background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-left">
+    <div class="imss-badge">IMSS</div>
+    <div class="header-title">
+      <h1>Tablero Directivo — Oncológicos &amp; Antirretrovirales</h1>
+      <p>Hoja General · Programas Especiales IMSS Coahuila</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-date">
+      Actualizado
+      <span id="fecha-hoy"></span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main-wrap">
+
+  <!-- TABS -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" onclick="showTab('resumen')"><span class="tab-dot"></span>Resumen General</button>
+    <button class="tab-btn" onclick="showTab('programas')"><span class="tab-dot"></span>Por Programa</button>
+    <button class="tab-btn" onclick="showTab('inventario')"><span class="tab-dot"></span>Inventarios</button>
+    <button class="tab-btn" onclick="showTab('alertas')"><span class="tab-dot"></span>Alertas</button>
+    <button class="tab-btn" onclick="showTab('catalogo')"><span class="tab-dot"></span>Catálogo Completo</button>
+  </nav>
+
+  <!-- ═══════════ TAB: RESUMEN ═══════════ -->
+  <div id="panel-resumen" class="panel active">
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Claves</div>
+        <div class="kpi-value">210</div>
+        <div class="kpi-sub">3 programas especiales</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Piezas Recibidas 2026</div>
+        <div class="kpi-value">668,063</div>
+        <div class="kpi-sub">Acumulado año</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Piezas Remisionadas</div>
+        <div class="kpi-value">761,847</div>
+        <div class="kpi-sub">Despacho a unidades</div>
+      </div>
+      <div class="kpi-card alert">
+        <div class="kpi-label">Piezas Incumplidas</div>
+        <div class="kpi-value">140,938</div>
+        <div class="kpi-badge bad">⚠ Crítico</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Recetas Negadas 2026</div>
+        <div class="kpi-value">4,485</div>
+        <div class="kpi-badge mid">⚠ Atención</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Compra Emergente</div>
+        <div class="kpi-value">4,848</div>
+        <div class="kpi-sub">Piezas adquiridas</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Stock OOAD</div>
+        <div class="kpi-value">424,480</div>
+        <div class="kpi-sub">Existencia delegacional</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Saldos Central</div>
+        <div class="kpi-value">53.3M</div>
+        <div class="kpi-badge ok">✓ Disponible</div>
+      </div>
+    </div>
+
+    <!-- RIBBON -->
+    <div class="summary-ribbon">
+      <div class="ribbon-item"><div class="ribbon-val">21</div><div class="ribbon-lbl">Antirretrovirales</div></div>
+      <div class="ribbon-sep"></div>
+      <div class="ribbon-item"><div class="ribbon-val">125</div><div class="ribbon-lbl">Centro de Mezclas</div></div>
+      <div class="ribbon-sep"></div>
+      <div class="ribbon-item"><div class="ribbon-val">64</div><div class="ribbon-lbl">GF-Oncológicos</div></div>
+      <div class="ribbon-sep"></div>
+      <div class="ribbon-item"><div class="ribbon-val" id="pct-gen">58.3%</div><div class="ribbon-lbl">% Ejercido Prom.</div></div>
+      <div class="ribbon-sep"></div>
+      <div class="ribbon-item"><div class="ribbon-val">88</div><div class="ribbon-lbl">Claves 1er Nivel</div></div>
+      <div class="ribbon-sep"></div>
+      <div class="ribbon-item"><div class="ribbon-val">120</div><div class="ribbon-lbl">Claves 2do Nivel</div></div>
+    </div>
+
+    <!-- CHARTS ROW 1 -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Distribución por Programa</div>
+        <div class="chart-sub">% del total de claves en el catálogo</div>
+        <div class="chart-wrap"><canvas id="chartDonut"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Flujo de Piezas por Programa</div>
+        <div class="chart-sub">Recibidas vs Remisionadas vs Incumplidas 2026</div>
+        <div class="chart-wrap"><canvas id="chartBar1"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Recetas Negadas por Programa</div>
+        <div class="chart-sub">Total acumulado 2026</div>
+        <div class="chart-wrap"><canvas id="chartNegadas"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">% Ejercido Promedio por Programa</div>
+        <div class="chart-sub">Porcentaje de saldo ejercido del Central</div>
+        <div class="chart-wrap"><canvas id="chartEjercido"></canvas></div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 2 -->
+    <div class="chart-grid">
+      <div class="chart-card wide">
+        <div class="chart-title">Top 10 Claves con Mayor Incumplimiento</div>
+        <div class="chart-sub">Piezas incumplidas acumuladas 2026</div>
+        <div class="chart-wrap tall"><canvas id="chartTopInc"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card wide">
+        <div class="chart-title">Top 10 Claves con Mayor Recetas Negadas</div>
+        <div class="chart-sub">Recetas negadas acumuladas 2026</div>
+        <div class="chart-wrap tall"><canvas id="chartTopNeg"></canvas></div>
+      </div>
+    </div>
+
+  </div><!-- /panel-resumen -->
+
+  <!-- ═══════════ TAB: PROGRAMAS ═══════════ -->
+  <div id="panel-programas" class="panel">
+
+    <div class="prog-cards">
+      <!-- ARV -->
+      <div class="prog-card arv-card">
+        <div class="prog-card-title">Antirretrovirales</div>
+        <div class="prog-card-sub">Tratamiento VIH / SIDA</div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Claves en catálogo</span><span class="prog-stat-val">21</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas recibidas</span><span class="prog-stat-val">3,518</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas remisionadas</span><span class="prog-stat-val">2,164</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas incumplidas</span><span class="prog-stat-val red">767</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Recetas negadas</span><span class="prog-stat-val amber">54</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Stock OOAD</span><span class="prog-stat-val">2,242</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Compra emergente</span><span class="prog-stat-val">10</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">% Ejercido prom.</span><span class="prog-stat-val">61.7%</span></div>
+      </div>
+
+      <!-- CDM -->
+      <div class="prog-card cdm-card">
+        <div class="prog-card-title">Centro de Mezclas</div>
+        <div class="prog-card-sub">Antibióticos, Quimioterapias, Soporte</div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Claves en catálogo</span><span class="prog-stat-val">125</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas recibidas</span><span class="prog-stat-val">589,027</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas remisionadas</span><span class="prog-stat-val">674,141</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas incumplidas</span><span class="prog-stat-val red">132,770</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Recetas negadas</span><span class="prog-stat-val amber">2,326</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Stock OOAD</span><span class="prog-stat-val">382,017</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Compra emergente</span><span class="prog-stat-val">3,738</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">% Ejercido prom.</span><span class="prog-stat-val">57.5%</span></div>
+      </div>
+
+      <!-- ONC -->
+      <div class="prog-card onc-card">
+        <div class="prog-card-title">GF-Oncológicos</div>
+        <div class="prog-card-sub">Tratamientos oncológicos especiales</div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Claves en catálogo</span><span class="prog-stat-val">64</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas recibidas</span><span class="prog-stat-val">75,518</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas remisionadas</span><span class="prog-stat-val">85,542</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Piezas incumplidas</span><span class="prog-stat-val red">7,401</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Recetas negadas</span><span class="prog-stat-val amber">2,105</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Stock OOAD</span><span class="prog-stat-val">40,221</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">Compra emergente</span><span class="prog-stat-val">1,100</span></div>
+        <div class="prog-stat-row"><span class="prog-stat-label">% Ejercido prom.</span><span class="prog-stat-val">55.6%</span></div>
+      </div>
+    </div>
+
+    <!-- Nivel de atención -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Distribución por Nivel de Atención</div>
+        <div class="chart-sub">Número de claves por nivel</div>
+        <div class="chart-wrap"><canvas id="chartNiveles"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Incumplimiento por Nivel de Atención</div>
+        <div class="chart-sub">Piezas incumplidas 2026</div>
+        <div class="chart-wrap"><canvas id="chartNivelesInc"></canvas></div>
+      </div>
+    </div>
+
+  </div><!-- /panel-programas -->
+
+  <!-- ═══════════ TAB: INVENTARIO ═══════════ -->
+  <div id="panel-inventario" class="panel">
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Stock Almacén Total</div>
+        <div class="kpi-value">196,164</div>
+        <div class="kpi-sub">Unidades físicas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Stock OOAD</div>
+        <div class="kpi-value">424,480</div>
+        <div class="kpi-sub">Delegacional</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Saldos Central</div>
+        <div class="kpi-value">53,327,248</div>
+        <div class="kpi-sub">Disponible nacional</div>
+      </div>
+    </div>
+
+    <div class="section-title">% Ejercido del Saldo Central — Top 15 Claves con Mayor Consumo</div>
+
+    <div class="chart-card" style="margin-bottom:20px;">
+      <div class="chart-title">% Ejercido Central (Top 15 claves por CPM Total)</div>
+      <div class="chart-sub">Porcentaje del presupuesto central ejercido por clave</div>
+      <div class="chart-wrap tall"><canvas id="chartEjercidoTop"></canvas></div>
+    </div>
+
+    <div class="section-title">Stock por Programa — Almacén vs OOAD</div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Almacén por Programa</div>
+        <div class="chart-sub">Piezas en almacén</div>
+        <div class="prog-list" id="almacenBars" style="padding-top:8px;"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">OOAD por Programa</div>
+        <div class="chart-sub">Existencia delegacional</div>
+        <div class="prog-list" id="ooadBars" style="padding-top:8px;"></div>
+      </div>
+    </div>
+
+  </div><!-- /panel-inventario -->
+
+  <!-- ═══════════ TAB: ALERTAS ═══════════ -->
+  <div id="panel-alertas" class="panel">
+
+    <div class="section-title">Alertas Críticas — Incumplimiento &gt; 1,000 piezas</div>
+    <div class="alerts-grid" id="alertsCriticas"></div>
+    <br>
+    <div class="section-title">Alertas de Recetas Negadas — &gt; 50 recetas</div>
+    <div class="alerts-grid" id="alertsNegadas"></div>
+
+  </div><!-- /panel-alertas -->
+
+  <!-- ═══════════ TAB: CATÁLOGO ═══════════ -->
+  <div id="panel-catalogo" class="panel">
+
+    <div class="filter-bar">
+      <span class="filter-label">Filtrar:</span>
+      <input class="filter-input" type="text" id="searchInput" placeholder="Buscar clave, descripción…" oninput="filterTable()">
+      <select class="filter-select" id="filterPrograma" onchange="filterTable()">
+        <option value="">— Todos los programas —</option>
+        <option value="Antirretrovirales">Antirretrovirales</option>
+        <option value="Centro de Mezclas">Centro de Mezclas</option>
+        <option value="GF-Oncológicos">GF-Oncológicos</option>
+      </select>
+      <select class="filter-select" id="filterNivel" onchange="filterTable()">
+        <option value="">— Todos los niveles —</option>
+        <option value="Primer nivel">Primer nivel</option>
+        <option value="Segundo nivel">Segundo nivel</option>
+        <option value="Tercer nivel">Tercer nivel</option>
+      </select>
+      <select class="filter-select" id="filterSort" onchange="filterTable()">
+        <option value="inc_desc">Mayor incumplimiento</option>
+        <option value="neg_desc">Mayor recetas negadas</option>
+        <option value="pct_asc">Menor % ejercido</option>
+        <option value="pct_desc">Mayor % ejercido</option>
+        <option value="clave_asc">Clave A–Z</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="mainTable">
+        <thead>
+          <tr>
+            <th>Clave</th>
+            <th>Descripción</th>
+            <th>Programa</th>
+            <th>Nivel</th>
+            <th>Precio</th>
+            <th>CPM Total</th>
+            <th>Almacén</th>
+            <th>OOAD</th>
+            <th>% Ejercido</th>
+            <th>Rec. Negadas</th>
+            <th>Cpe. Emerg.</th>
+            <th>Pzs. Recibidas</th>
+            <th>Pzs. Remis.</th>
+            <th>Pzs. Incumplidas</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+    <div class="page-info" id="pageInfo" style="margin-top:6px;text-align:right;"></div>
+
+  </div><!-- /panel-catalogo -->
+
+</div><!-- /main-wrap -->
+
+<script>
+// ─────────────── DATA ───────────────
+const RAW_DATA = [{"CLAVE":"100006203","DESCRIPCION":"BICTEGRAVIR/EMTRICITABINA/TENOFOVIR ALAFENAMIDA. TABLETA. BICTEGRAVIR SODICO 52.5 MG. EQUIVALENTE A 50 MG. DE BICTAGRAVIR. EMTRICITABINA 200 MG. TENOFOVIR ALAFENAMIDA FUMARATO 28 MG.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":1720.0,"CPM_TOTAL":3058,"PROMEDIO_CONSUMO":2010,"ALMACEN":371,"OOAD":1493,"SALDOS_CENTRAL":1319707,"PCT_EJERCIDO":50.49,"RECETAS_NEGADAS":33.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":2399.0,"PIEZAS_REMISIONADAS":1157.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004396","DESCRIPCION":"EMTRICITABINA-TENOFOVIR DISOPROXIL O EMTRICITABINA-TENOFOVIR DISOPROXIL FUMARATO. TABLETA. TENOFOVIR DISOPROXIL SUCCINATO EQUIVALENTE A 245 MG DE TENOFOVIR DISOPROXIL EMTRICITABINA 200 MG.","PROGRAMA":"Antirretrovirales","NIVEL":"Primer nivel","PRECIO":599.0,"CPM_TOTAL":527,"PROMEDIO_CONSUMO":150,"ALMACEN":0,"OOAD":266,"SALDOS_CENTRAL":23419,"PCT_EJERCIDO":71.68,"RECETAS_NEGADAS":7.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":631.0,"PIEZAS_REMISIONADAS":697.0,"PIEZAS_INCUMPLIDAS":675.0},{"CLAVE":"100005281","DESCRIPCION":"RITONAVIR. CAPSULA O TABLETA. CADA CAPSULA O TABLETA CONTIENE RITONAVIR 100 MG. ENVASE CON 30 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":341.0,"CPM_TOTAL":24,"PROMEDIO_CONSUMO":5,"ALMACEN":0,"OOAD":5,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":0.0,"RECETAS_NEGADAS":6.0,"COMPRA_EMERGENTE":8.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100006108","DESCRIPCION":"DOLUTEGRAVIR / ABACAVIR / LAMIVUDINA. TABLETA. DOLUTEGRAVIR SODICO EQUIVALENTE A 50 MG DE DOLUTEGRAVIR, SULFATO DE ABACAVIR 600MG, LAMIVUDINA 300 MG.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":3037.28,"CPM_TOTAL":53,"PROMEDIO_CONSUMO":10,"ALMACEN":0,"OOAD":1,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":100.0,"RECETAS_NEGADAS":5.0,"COMPRA_EMERGENTE":2.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005282","DESCRIPCION":"LAMIVUDINA TABLETA CADA TABLETA CONTIENE: LAMIVUDINA 150 MG ENVASE CON 60 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":200.0,"CPM_TOTAL":7,"PROMEDIO_CONSUMO":5,"ALMACEN":8,"OOAD":13,"SALDOS_CENTRAL":2550,"PCT_EJERCIDO":53.35,"RECETAS_NEGADAS":2.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":29.0,"PIEZAS_REMISIONADAS":23.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005280","DESCRIPCION":"RALTEGRAVIR COMPRIMIDO CADA COMPRIMIDO CONTIENE: RALTEGRAVIR POTASICO EQUIVALENTE A 400 MG DE RALTEGRAVIR ENVASE CON 60 COMPRIMIDOS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":2498.1,"CPM_TOTAL":23,"PROMEDIO_CONSUMO":3,"ALMACEN":19,"OOAD":44,"SALDOS_CENTRAL":4439,"PCT_EJERCIDO":54.08,"RECETAS_NEGADAS":1.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":54.0,"PIEZAS_REMISIONADAS":20.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100006163","DESCRIPCION":"EMTRICITABINA / TENOFOVIR ALAFENAMIDA TABLETA. TENOFOVIR ALAFENAMIDA FUMARATO 28 MG EQUIVALENTE A 25 MG DE TENOFOVIR ALAFENAMIDA EMTRICITABINA 200 MG.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":1720.0,"CPM_TOTAL":2,"PROMEDIO_CONSUMO":2,"ALMACEN":6,"OOAD":9,"SALDOS_CENTRAL":1924,"PCT_EJERCIDO":44.41,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100006162","DESCRIPCION":"EMTRICITABINA / TENOFOVIR ALAFENAMIDA TABLETA. TENOFOVIR ALAFENAMIDA FUMARATO 11.2 MG EQUIVALENTE A 10 MG DE TENOFOVIR ALAFENAMIDA EMTRICITABINA 200 MG.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":1720.0,"CPM_TOTAL":526,"PROMEDIO_CONSUMO":0,"ALMACEN":55,"OOAD":55,"SALDOS_CENTRAL":542,"PCT_EJERCIDO":81.32,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":55.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005324","DESCRIPCION":"MARAVIROC TABLETA. CADA TABLETA CONTIENE: MARAVIROC 150 MG ENVASE CON 60 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":5196.35,"CPM_TOTAL":6,"PROMEDIO_CONSUMO":2,"ALMACEN":5,"OOAD":12,"SALDOS_CENTRAL":2017,"PCT_EJERCIDO":59.3,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":19.0,"PIEZAS_REMISIONADAS":12.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100006074","DESCRIPCION":"ETRAVIRINA. TABLETA. CADA TABLETA CONTIENE: ETRAVIRINA 200 MG. ENVASE CON 60 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":5212.0,"CPM_TOTAL":6,"PROMEDIO_CONSUMO":2,"ALMACEN":29,"OOAD":35,"SALDOS_CENTRAL":4035,"PCT_EJERCIDO":60.72,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":22.0,"PIEZAS_REMISIONADAS":11.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004289","DESCRIPCION":"DARUNAVIR. TABLETA. CADA TABLETA CONTIENE: DARUNAVIR 600 MG. ENVASE CON 60 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":880.0,"CPM_TOTAL":15,"PROMEDIO_CONSUMO":4,"ALMACEN":95,"OOAD":110,"SALDOS_CENTRAL":12006,"PCT_EJERCIDO":42.21,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":115.0,"PIEZAS_REMISIONADAS":26.0,"PIEZAS_INCUMPLIDAS":92.0},{"CLAVE":"100006098","DESCRIPCION":"DARUNAVIR / COBICISTAT. TABLETA. ETANOLATO DE DARUNAVIR EQUIVALENTE A 800 MG DE DARUNAVIR. COBICISTAT EQUIVALENTE A 150 MG DE COBICISTAT.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":2885.0,"CPM_TOTAL":42,"PROMEDIO_CONSUMO":21,"ALMACEN":78,"OOAD":99,"SALDOS_CENTRAL":7602,"PCT_EJERCIDO":79.89,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":146.0,"PIEZAS_REMISIONADAS":124.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004277","DESCRIPCION":"TENOFOVIR TABLETA CADA TABLETA CONTIENE: TENOFOVIR DISOPROXIL FUMARATO 300 MG. ENVASE CON 30 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":102.47,"CPM_TOTAL":11,"PROMEDIO_CONSUMO":7,"ALMACEN":3,"OOAD":23,"SALDOS_CENTRAL":4685,"PCT_EJERCIDO":61.17,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":30.0,"PIEZAS_REMISIONADAS":35.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100006121","DESCRIPCION":"ZIDOVUDINA. SOLUCION INYECTABLE. CADA FRASCO AMPULA CONTIENE: ZIDOVUDINA 200 MG. ENVASE CON 5 FRASCOS AMPULA.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":1586.22,"CPM_TOTAL":10,"PROMEDIO_CONSUMO":2,"ALMACEN":0,"OOAD":22,"SALDOS_CENTRAL":164,"PCT_EJERCIDO":81.57,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":12.0,"PIEZAS_REMISIONADAS":32.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004273","DESCRIPCION":"ABACAVIR TABLETA CADA TABLETA CONTIENE: SULFATO DE ABACAVIR EQUIVALENTE A 300 MG DE ABACAVIR. ENVASE CON 60 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":490.0,"CPM_TOTAL":2,"PROMEDIO_CONSUMO":0,"ALMACEN":0,"OOAD":3,"SALDOS_CENTRAL":634,"PCT_EJERCIDO":73.28,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004370","DESCRIPCION":"EFAVIRENZ COMPRIMIDO RECUBIERTO CADA COMPRIMIDO CONTIENE: EFAVIRENZ 600 MG ENVASE CON 30 COMPRIMIDOS RECUBIERTOS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":75.0,"CPM_TOTAL":2,"PROMEDIO_CONSUMO":0,"ALMACEN":0,"OOAD":11,"SALDOS_CENTRAL":3001,"PCT_EJERCIDO":39.37,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004371","DESCRIPCION":"ABACAVIR-LAMIVUDINA TABLETA CADA TABLETA CONTIENE: SULFATO DE ABACAVIR EQUIVALENTE A 600 MG DE ABACAVIR LAMIVUDINA 300 MG ENVASE CON 30 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":240.35,"CPM_TOTAL":3,"PROMEDIO_CONSUMO":1,"ALMACEN":0,"OOAD":6,"SALDOS_CENTRAL":474,"PCT_EJERCIDO":73.64,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":1.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005259","DESCRIPCION":"NEVIRAPINA SUSPENSION CADA 100 MILILITROS CONTIENEN: NEVIRAPINA HEMIHIDRATADA EQUIVALENTE A 1 G DE NEVIRAPINA ENVASE CON 240 ML CON DOSIFICADOR.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":410.0,"CPM_TOTAL":3,"PROMEDIO_CONSUMO":0,"ALMACEN":0,"OOAD":0,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":100.0,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004268","DESCRIPCION":"LAMIVUDINA-ZIDOVUDINA TABLETA CADA TABLETA CONTIENE: LAMIVUDINA 150 MG ZIDOVUDINA 300 MG ENVASE CON 60 TABLETAS.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":200.0,"CPM_TOTAL":6,"PROMEDIO_CONSUMO":1,"ALMACEN":0,"OOAD":9,"SALDOS_CENTRAL":2051,"PCT_EJERCIDO":43.2,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":2.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004271","DESCRIPCION":"LAMIVUDINA SOLUCION CADA 100 ML CONTIENEN: LAMIVUDINA 1 G ENVASE CON 240 ML Y DOSIFICADOR.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":550.99,"CPM_TOTAL":11,"PROMEDIO_CONSUMO":2,"ALMACEN":0,"OOAD":16,"SALDOS_CENTRAL":107,"PCT_EJERCIDO":89.91,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":14.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005273","DESCRIPCION":"ZIDOVUDINA SOLUCION ORAL CADA 100 ML CONTIENEN: ZIDOVUDINA 1 G ENVASE CON 240 ML.","PROGRAMA":"Antirretrovirales","NIVEL":"Segundo nivel","PRECIO":215.77,"CPM_TOTAL":15,"PROMEDIO_CONSUMO":2,"ALMACEN":0,"OOAD":10,"SALDOS_CENTRAL":1497,"PCT_EJERCIDO":35.97,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":6.0,"PIEZAS_REMISIONADAS":10.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100002133","DESCRIPCION":"CLINDAMICINA CAPSULA CADA CAPSULA CONTIENE: CLORHIDRATO DE CLINDAMICINA EQUIVALENTE A 300 MG DE CLINDAMICINA. ENVASE CON 16 CAPSULAS.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":18.99,"CPM_TOTAL":5432,"PROMEDIO_CONSUMO":4743,"ALMACEN":0,"OOAD":4276,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":100.0,"RECETAS_NEGADAS":1189.0,"COMPRA_EMERGENTE":772.0,"PIEZAS_RECIBIDAS":18994.0,"PIEZAS_REMISIONADAS":18642.0,"PIEZAS_INCUMPLIDAS":33246.0},{"CLAVE":"100004254","DESCRIPCION":"CEFTAZIDIMA SOLUCION INYECTABLE CADA FRASCO AMPULA CON POLVO CONTIENE: CEFTAZIDIMA PENTAHIDRATADA EQUIVALENTE A 1 G DE CEFTAZIDIMA.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":19.37,"CPM_TOTAL":1624,"PROMEDIO_CONSUMO":1022,"ALMACEN":687,"OOAD":3170,"SALDOS_CENTRAL":914820,"PCT_EJERCIDO":35.25,"RECETAS_NEGADAS":170.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":3433.0,"PIEZAS_REMISIONADAS":4884.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005267","DESCRIPCION":"FLUCONAZOL CAPSULA O TABLETA CADA CAPSULA O TABLETA CONTIENE: FLUCONAZOL 100 MG ENVASE CON 10 CAPSULAS O TABLETAS.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":10.78,"CPM_TOTAL":1076,"PROMEDIO_CONSUMO":1024,"ALMACEN":473,"OOAD":1611,"SALDOS_CENTRAL":311550,"PCT_EJERCIDO":47.08,"RECETAS_NEGADAS":118.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":4530.0,"PIEZAS_REMISIONADAS":4666.0,"PIEZAS_INCUMPLIDAS":1862.0},{"CLAVE":"100001956","DESCRIPCION":"AMIKACINA. SOLUCION INYECTABLE. SULFATO DE AMIKACINA EQUIVALENTE A 500 MG DE AMIKACINA. ENVASE CON 2 AMPOLLETAS.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":16.07,"CPM_TOTAL":2647,"PROMEDIO_CONSUMO":1507,"ALMACEN":4584,"OOAD":8213,"SALDOS_CENTRAL":854376,"PCT_EJERCIDO":35.65,"RECETAS_NEGADAS":97.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":8538.0,"PIEZAS_REMISIONADAS":7864.0,"PIEZAS_INCUMPLIDAS":564.0},{"CLAVE":"100001760","DESCRIPCION":"METOTREXATO. SOLUCION INYECTABLE. METOTREXATO SODICO EQUIVALENTE A 50 MG DE METOTREXATO. ENVASE CON 10 FRASCOS AMPULA.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":375.01,"CPM_TOTAL":466,"PROMEDIO_CONSUMO":10,"ALMACEN":372,"OOAD":470,"SALDOS_CENTRAL":5480,"PCT_EJERCIDO":83.81,"RECETAS_NEGADAS":89.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":27.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004251","DESCRIPCION":"VANCOMICINA SOLUCION INYECTABLE CADA FRASCO AMPULA CON POLVO CONTIENE: CLORHIDRATO DE VANCOMICINA EQUIVALENTE A 500 MG DE VANCOMICINA.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":24.0,"CPM_TOTAL":5337,"PROMEDIO_CONSUMO":3298,"ALMACEN":0,"OOAD":6595,"SALDOS_CENTRAL":1153365,"PCT_EJERCIDO":77.6,"RECETAS_NEGADAS":80.0,"COMPRA_EMERGENTE":2852.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":17246.0,"PIEZAS_INCUMPLIDAS":19737.0},{"CLAVE":"100002830","DESCRIPCION":"ACICLOVIR UNGÜENTO OFTALMICO CADA 100 GRAMOS CONTIENEN ACICLOVIR 3 G ENVASE CON 4.5 G.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":68.0,"CPM_TOTAL":617,"PROMEDIO_CONSUMO":543,"ALMACEN":532,"OOAD":1446,"SALDOS_CENTRAL":106147,"PCT_EJERCIDO":50.64,"RECETAS_NEGADAS":66.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":3162.0,"PIEZAS_REMISIONADAS":2578.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100006208","DESCRIPCION":"DARATUMUMAB. SOLUCION INYECTABLE CADA FRASCO AMPULA CONTIENE: DARATUMUMAB 400.00 MG ENVASE CON FRASCO AMPULA CON 400 MG EN 20 ML.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":28815.0,"CPM_TOTAL":55,"PROMEDIO_CONSUMO":51,"ALMACEN":0,"OOAD":4,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":100.0,"RECETAS_NEGADAS":54.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":371.0,"PIEZAS_REMISIONADAS":381.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004255","DESCRIPCION":"CIPROFLOXACINO CAPSULA O TABLETA CLORHIDRATO DE CIPROFLOXACINO MONOHIDRATADO EQUIVALENTE A 250 MG DE CIPROFLOXACINO. ENVASE CON 8 CAPSULAS.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":4.0,"CPM_TOTAL":25899,"PROMEDIO_CONSUMO":23169,"ALMACEN":19003,"OOAD":52394,"SALDOS_CENTRAL":7001321,"PCT_EJERCIDO":52.25,"RECETAS_NEGADAS":48.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":95256.0,"PIEZAS_REMISIONADAS":107709.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004299","DESCRIPCION":"LEVOFLOXACINO TABLETA LEVOFLOXACINO HEMIHIDRATADO EQUIVALENTE A 500 MG DE LEVOFLOXACINO. ENVASE CON 7 TABLETAS.","PROGRAMA":"Centro de Mezclas","NIVEL":"Segundo nivel","PRECIO":10.7,"CPM_TOTAL":1623,"PROMEDIO_CONSUMO":1423,"ALMACEN":298,"OOAD":2195,"SALDOS_CENTRAL":248878,"PCT_EJERCIDO":69.97,"RECETAS_NEGADAS":47.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":6858.0,"PIEZAS_REMISIONADAS":6789.0,"PIEZAS_INCUMPLIDAS":3459.0},{"CLAVE":"100005475","DESCRIPCION":"CETUXIMAB SOLUCION INYECTABLE CADA FRASCO AMPULA CONTIENE: CETUXIMAB 100 MG ENVASE CON FRASCO AMPULA CON 20 ML.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":5288.55,"CPM_TOTAL":195,"PROMEDIO_CONSUMO":69,"ALMACEN":1155,"OOAD":1280,"SALDOS_CENTRAL":3,"PCT_EJERCIDO":100.0,"RECETAS_NEGADAS":40.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":1192.0,"PIEZAS_REMISIONADAS":651.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100006324","DESCRIPCION":"DURVALUMAB SOLUCION INYECTABLE CADA FRASCO CONTIENE: DURVALUMAB 500 MG. CAJA DE CARTON CON UN FRASCO AMPULA CON 500 MG/10 ML.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":47438.46,"CPM_TOTAL":14,"PROMEDIO_CONSUMO":6,"ALMACEN":0,"OOAD":0,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":100.0,"RECETAS_NEGADAS":25.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":9.0,"PIEZAS_REMISIONADAS":10.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100006024","DESCRIPCION":"PERTUZUMAB. SOLUCION INYECTABLE. CADA FRASCO AMPULA CONTIENE: PERTUZUMAB 420 MG ENVASE CON FRASCO AMPULA CON 14 ML.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":48425.0,"CPM_TOTAL":105,"PROMEDIO_CONSUMO":118,"ALMACEN":131,"OOAD":215,"SALDOS_CENTRAL":9233,"PCT_EJERCIDO":79.71,"RECETAS_NEGADAS":22.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":731.0,"PIEZAS_REMISIONADAS":598.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004301","DESCRIPCION":"ERTAPENEM. SOLUCION INYECTABLE CADA FRASCO AMPULA CON LIOFILIZADO CONTIENE: ERTAPENEM SODICO EQUIVALENTE A 1 G DE ERTAPENEM.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":210.0,"CPM_TOTAL":1274,"PROMEDIO_CONSUMO":913,"ALMACEN":1811,"OOAD":3565,"SALDOS_CENTRAL":21,"PCT_EJERCIDO":99.99,"RECETAS_NEGADAS":22.0,"COMPRA_EMERGENTE":26.0,"PIEZAS_RECIBIDAS":7115.0,"PIEZAS_REMISIONADAS":5459.0,"PIEZAS_INCUMPLIDAS":2051.0},{"CLAVE":"100004290","DESCRIPCION":"LINEZOLID TABLETA CADA TABLETA CONTIENE: LINEZOLID 600 MG ENVASE CON 10 TABLETAS.","PROGRAMA":"Centro de Mezclas","NIVEL":"Segundo nivel","PRECIO":107.28,"CPM_TOTAL":65,"PROMEDIO_CONSUMO":26,"ALMACEN":0,"OOAD":61,"SALDOS_CENTRAL":16444,"PCT_EJERCIDO":56.94,"RECETAS_NEGADAS":21.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":111.0,"PIEZAS_REMISIONADAS":121.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100007072","DESCRIPCION":"CEFTAZIDIMA/AVIBACTAM. SOLUCION INYECTABLE: 500MG/2000MG. AVIBACTAM 500 MG, CEFTAZIDIMA 2000 MG. CAJA CON 10 FRASCOS VIALES CON POLVO.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":13022.6,"CPM_TOTAL":20,"PROMEDIO_CONSUMO":8,"ALMACEN":0,"OOAD":10,"SALDOS_CENTRAL":9924,"PCT_EJERCIDO":13.85,"RECETAS_NEGADAS":20.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005265","DESCRIPCION":"IMIPENEM Y CILASTATINA. SOLUCION INYECTABLE. IMIPENEM MONOHIDRATADO EQUIVALENTE A 500 MG DE IMIPENEM. CILASTATINA SODICA 500 MG.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":1341.0,"CPM_TOTAL":492,"PROMEDIO_CONSUMO":179,"ALMACEN":300,"OOAD":964,"SALDOS_CENTRAL":423197,"PCT_EJERCIDO":14.43,"RECETAS_NEGADAS":20.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":1179.0,"PIEZAS_REMISIONADAS":1175.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100001277","DESCRIPCION":"FOSFATO Y CITRATO DE SODIO SOLUCION CADA 100 ML CONTIENEN: FOSFATO MONOSODICO 12 G CITRATO DE SODIO 10 G ENVASE CON 133 ML Y CANULA RECTAL.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":38.48,"CPM_TOTAL":1227,"PROMEDIO_CONSUMO":907,"ALMACEN":1068,"OOAD":2180,"SALDOS_CENTRAL":116740,"PCT_EJERCIDO":69.4,"RECETAS_NEGADAS":20.0,"COMPRA_EMERGENTE":17.0,"PIEZAS_RECIBIDAS":5296.0,"PIEZAS_REMISIONADAS":3803.0,"PIEZAS_INCUMPLIDAS":5366.0},{"CLAVE":"100000903","DESCRIPCION":"FLUOROURACILO CREMA O UNGUENTO CADA GRAMO CONTIENE: 5-FLUOROURACILO 50 MG ENVASE CON 20 G.","PROGRAMA":"Centro de Mezclas","NIVEL":"Segundo nivel","PRECIO":250.0,"CPM_TOTAL":32,"PROMEDIO_CONSUMO":19,"ALMACEN":12,"OOAD":55,"SALDOS_CENTRAL":22464,"PCT_EJERCIDO":45.43,"RECETAS_NEGADAS":19.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":125.0,"PIEZAS_REMISIONADAS":115.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100001310","DESCRIPCION":"METRONIDAZOL SUSPENSION ORAL CADA 5 ML CONTIENEN: BENZOILO DE METRONIDAZOL EQUIVALENTE A 250 MG DE METRONIDAZOL. ENVASE CON 120 ML Y DOSIFICADOR.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":12.0,"CPM_TOTAL":423,"PROMEDIO_CONSUMO":263,"ALMACEN":0,"OOAD":876,"SALDOS_CENTRAL":230060,"PCT_EJERCIDO":22.41,"RECETAS_NEGADAS":19.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":1256.0,"PIEZAS_REMISIONADAS":1253.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004300","DESCRIPCION":"LEVOFLOXACINO TABLETA LEVOFLOXACINO HEMIHIDRATADO EQUIVALENTE A 750 MG DE LEVOFLOXACINO. ENVASE CON 7 TABLETAS.","PROGRAMA":"Centro de Mezclas","NIVEL":"Segundo nivel","PRECIO":13.18,"CPM_TOTAL":67,"PROMEDIO_CONSUMO":24,"ALMACEN":3,"OOAD":54,"SALDOS_CENTRAL":50725,"PCT_EJERCIDO":72.14,"RECETAS_NEGADAS":18.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":162.0,"PIEZAS_REMISIONADAS":143.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005292","DESCRIPCION":"MEROPENEM SOLUCION INYECTABLE CADA FRASCO AMPULA CON POLVO CONTIENE: MEROPENEM TRIHIDRATADO EQUIVALENTE A 1 G DE MEROPENEM.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":41.8,"CPM_TOTAL":6279,"PROMEDIO_CONSUMO":5391,"ALMACEN":6244,"OOAD":12532,"SALDOS_CENTRAL":6076236,"PCT_EJERCIDO":30.69,"RECETAS_NEGADAS":15.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":22610.0,"PIEZAS_REMISIONADAS":23149.0,"PIEZAS_INCUMPLIDAS":2565.0},{"CLAVE":"100001937","DESCRIPCION":"CEFTRIAXONA SOLUCION INYECTABLE CADA FRASCO AMPULA CON POLVO CONTIENE: CEFTRIAXONA SODICA EQUIVALENTE A 1 G DE CEFTRIAXONA.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":10.5,"CPM_TOTAL":23286,"PROMEDIO_CONSUMO":22528,"ALMACEN":23592,"OOAD":51843,"SALDOS_CENTRAL":5248659,"PCT_EJERCIDO":56.11,"RECETAS_NEGADAS":15.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":121287.0,"PIEZAS_REMISIONADAS":112626.0,"PIEZAS_INCUMPLIDAS":16669.0},{"CLAVE":"100001311","DESCRIPCION":"METRONIDAZOL SOLUCION INYECTABLE CADA 100 ML CONTIENEN: METRONIDAZOL 500 MG ENVASE CON 100 ML.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":10.88,"CPM_TOTAL":8942,"PROMEDIO_CONSUMO":7815,"ALMACEN":5563,"OOAD":16400,"SALDOS_CENTRAL":1440997,"PCT_EJERCIDO":64.8,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":28774.0,"PIEZAS_REMISIONADAS":33510.0,"PIEZAS_INCUMPLIDAS":14799.0},{"CLAVE":"100001973","DESCRIPCION":"CLINDAMICINA SOLUCION INYECTABLE CADA AMPOLLETA CONTIENE: FOSFATO DE CLINDAMICINA EQUIVALENTE A 300 MG DE CLINDAMICINA.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":3.5,"CPM_TOTAL":13908,"PROMEDIO_CONSUMO":12895,"ALMACEN":11669,"OOAD":28893,"SALDOS_CENTRAL":3166017,"PCT_EJERCIDO":56.5,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":50145.0,"PIEZAS_REMISIONADAS":56749.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004259","DESCRIPCION":"CIPROFLOXACINO SOLUCION INYECTABLE CADA 100 ML CONTIENE: LACTATO O CLORHIDRATO DE CIPROFLOXACINO EQUIVALENTE A 200 MG DE CIPROFLOXACINO.","PROGRAMA":"Centro de Mezclas","NIVEL":"Primer nivel","PRECIO":14.57,"CPM_TOTAL":6913,"PROMEDIO_CONSUMO":4457,"ALMACEN":910,"OOAD":10023,"SALDOS_CENTRAL":2693167,"PCT_EJERCIDO":26.14,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":16120.0,"PIEZAS_REMISIONADAS":18700.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005449","DESCRIPCION":"ANASTROZOL TABLETA CADA TABLETA CONTIENE: ANASTROZOL 1 MG ENVASE CON 28 TABLETAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":22.94,"CPM_TOTAL":977,"PROMEDIO_CONSUMO":583,"ALMACEN":0,"OOAD":251,"SALDOS_CENTRAL":159857,"PCT_EJERCIDO":58.34,"RECETAS_NEGADAS":876.0,"COMPRA_EMERGENTE":925.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":1278.0,"PIEZAS_INCUMPLIDAS":3112.0},{"CLAVE":"100005541","DESCRIPCION":"LETROZOL GRAGEA O TABLETA CADA GRAGEA O TABLETA CONTIENE: LETROZOL 2.5 MG ENVASE CON 30 GRAGEAS O TABLETAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":28.5,"CPM_TOTAL":445,"PROMEDIO_CONSUMO":253,"ALMACEN":0,"OOAD":131,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":100.0,"RECETAS_NEGADAS":245.0,"COMPRA_EMERGENTE":104.0,"PIEZAS_RECIBIDAS":558.0,"PIEZAS_REMISIONADAS":878.0,"PIEZAS_INCUMPLIDAS":188.0},{"CLAVE":"100005450","DESCRIPCION":"LEUPRORELINA SUSPENSION INYECTABLE CADA JERINGA PRELLENADA CON POLVO LIOFILIZADO. ACETATO DE LEUPRORELINA 22.5 MG.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":3218.49,"CPM_TOTAL":271,"PROMEDIO_CONSUMO":167,"ALMACEN":48,"OOAD":252,"SALDOS_CENTRAL":64,"PCT_EJERCIDO":99.91,"RECETAS_NEGADAS":213.0,"COMPRA_EMERGENTE":8.0,"PIEZAS_RECIBIDAS":764.0,"PIEZAS_REMISIONADAS":812.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100003047","DESCRIPCION":"TAMOXIFENO TABLETA CADA TABLETA CONTIENE: CITRATO DE TAMOXIFENO EQUIVALENTE A 20 MG DE TAMOXIFENO ENVASE CON 14 TABLETAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":22.5,"CPM_TOTAL":829,"PROMEDIO_CONSUMO":552,"ALMACEN":0,"OOAD":606,"SALDOS_CENTRAL":81126,"PCT_EJERCIDO":83.33,"RECETAS_NEGADAS":137.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":929.0,"PIEZAS_REMISIONADAS":1848.0,"PIEZAS_INCUMPLIDAS":1755.0},{"CLAVE":"100006097","DESCRIPCION":"ENZALUTAMIDA. CAPSULA. CADA CAPSULA CONTIENE: ENZALUTAMIDA 40 MG ENVASE CON 120 CAPSULAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":40266.4,"CPM_TOTAL":113,"PROMEDIO_CONSUMO":71,"ALMACEN":57,"OOAD":136,"SALDOS_CENTRAL":13509,"PCT_EJERCIDO":79.06,"RECETAS_NEGADAS":59.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":422.0,"PIEZAS_REMISIONADAS":352.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004226","DESCRIPCION":"HIDROXICARBAMIDA CAPSULA CADA CAPSULA CONTIENE: HIDROXICARBAMIDA 500 MG ENVASE CON 100 CAPSULAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":1163.44,"CPM_TOTAL":38,"PROMEDIO_CONSUMO":21,"ALMACEN":11,"OOAD":32,"SALDOS_CENTRAL":21920,"PCT_EJERCIDO":48.79,"RECETAS_NEGADAS":55.0,"COMPRA_EMERGENTE":37.0,"PIEZAS_RECIBIDAS":131.0,"PIEZAS_REMISIONADAS":109.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005418","DESCRIPCION":"EXEMESTANO GRAGEA CADA GRAGEA CONTIENE: EXEMESTANO 25.0 MG ENVASE CON 30 GRAGEAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":363.6,"CPM_TOTAL":170,"PROMEDIO_CONSUMO":98,"ALMACEN":130,"OOAD":258,"SALDOS_CENTRAL":8163,"PCT_EJERCIDO":85.31,"RECETAS_NEGADAS":48.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":448.0,"PIEZAS_REMISIONADAS":487.0,"PIEZAS_INCUMPLIDAS":184.0},{"CLAVE":"100005440","DESCRIPCION":"BICALUTAMIDA TABLETA. CADA TABLETA CONTIENE: BICALUTAMIDA 50 MG. ENVASE CON 28 TABLETAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":43.0,"CPM_TOTAL":581,"PROMEDIO_CONSUMO":341,"ALMACEN":442,"OOAD":822,"SALDOS_CENTRAL":198506,"PCT_EJERCIDO":47.46,"RECETAS_NEGADAS":47.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":1181.0,"PIEZAS_REMISIONADAS":1389.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004442","DESCRIPCION":"APREPITANT CAPSULA CADA CAPSULA CONTIENE: 125 MG DE APREPITANT. ENVASE CON UNA CAPSULA DE 125 MG Y 2 CAPSULAS DE 80 MG.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":668.28,"CPM_TOTAL":122,"PROMEDIO_CONSUMO":103,"ALMACEN":184,"OOAD":279,"SALDOS_CENTRAL":64701,"PCT_EJERCIDO":38.06,"RECETAS_NEGADAS":42.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":526.0,"PIEZAS_REMISIONADAS":465.0,"PIEZAS_INCUMPLIDAS":210.0},{"CLAVE":"100005653","DESCRIPCION":"PANITUMUMAB. SOLUCION INYECTABLE CADA FRASCO AMPULA CONTIENE: PANITUMUMAB 100 MG ENVASE CON FRASCO AMPULA CON 5 ML.","PROGRAMA":"GF-Oncológicos","NIVEL":"Primer nivel","PRECIO":7268.6,"CPM_TOTAL":38,"PROMEDIO_CONSUMO":25,"ALMACEN":0,"OOAD":18,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":100.0,"RECETAS_NEGADAS":40.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":52.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005617","DESCRIPCION":"LENALIDOMIDA. CAPSULA CADA CAPSULA CONTIENE: LENALIDOMIDA 10 MG ENVASE CON 21 CAPSULAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":2186.29,"CPM_TOTAL":40,"PROMEDIO_CONSUMO":18,"ALMACEN":0,"OOAD":1,"SALDOS_CENTRAL":465,"PCT_EJERCIDO":97.24,"RECETAS_NEGADAS":37.0,"COMPRA_EMERGENTE":3.0,"PIEZAS_RECIBIDAS":75.0,"PIEZAS_REMISIONADAS":81.0,"PIEZAS_INCUMPLIDAS":57.0},{"CLAVE":"100006013","DESCRIPCION":"DENOSUMAB. SOLUCION INYECTABLE. CADA FRASCO AMPULA CONTIENE: DENOSUMAB 120 MG ENVASE CON UN FRASCO AMPULA CON 1.7 ML.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":6047.19,"CPM_TOTAL":2,"PROMEDIO_CONSUMO":6,"ALMACEN":0,"OOAD":0,"SALDOS_CENTRAL":0,"PCT_EJERCIDO":0.0,"RECETAS_NEGADAS":30.0,"COMPRA_EMERGENTE":13.0,"PIEZAS_RECIBIDAS":0.0,"PIEZAS_REMISIONADAS":0.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100005434","DESCRIPCION":"LEUPRORELINA SUSPENSION INYECTABLE. ACETATO DE LEUPRORELINA 11.25 MG ENVASE CON UN FRASCO AMPULA Y DILUYENTE.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":3013.43,"CPM_TOTAL":56,"PROMEDIO_CONSUMO":23,"ALMACEN":15,"OOAD":74,"SALDOS_CENTRAL":12639,"PCT_EJERCIDO":63.43,"RECETAS_NEGADAS":29.0,"COMPRA_EMERGENTE":2.0,"PIEZAS_RECIBIDAS":150.0,"PIEZAS_REMISIONADAS":159.0,"PIEZAS_INCUMPLIDAS":68.0},{"CLAVE":"100003049","DESCRIPCION":"GOSERELINA IMPLANTE DE LIBERACION PROLONGADA. ACETATO DE GOSERELINA EQUIVALENTE A 10.8 MG DE GOSERELINA.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":3421.25,"CPM_TOTAL":183,"PROMEDIO_CONSUMO":129,"ALMACEN":277,"OOAD":415,"SALDOS_CENTRAL":12204,"PCT_EJERCIDO":80.76,"RECETAS_NEGADAS":27.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":676.0,"PIEZAS_REMISIONADAS":571.0,"PIEZAS_INCUMPLIDAS":0.0},{"CLAVE":"100004302","DESCRIPCION":"FINASTERIDA GRAGEA O TABLETA RECUBIERTA CADA GRAGEA O TABLETA RECUBIERTA CONTIENE: FINASTERIDA 5 MG ENVASE CON 30.","PROGRAMA":"GF-Oncológicos","NIVEL":"Primer nivel","PRECIO":22.44,"CPM_TOTAL":10549,"PROMEDIO_CONSUMO":10735,"ALMACEN":9704,"OOAD":23609,"SALDOS_CENTRAL":1588083,"PCT_EJERCIDO":53.05,"RECETAS_NEGADAS":12.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":42064.0,"PIEZAS_REMISIONADAS":51060.0,"PIEZAS_INCUMPLIDAS":1798.0},{"CLAVE":"100005428","DESCRIPCION":"ONDANSETRON SOLUCION INYECTABLE. CLORHIDRATO DIHIDRATADO DE ONDANSETRON EQUIVALENTE A 8 MG DE ONDANSETRON. ENVASE CON 3 AMPOLLETAS.","PROGRAMA":"GF-Oncológicos","NIVEL":"Segundo nivel","PRECIO":8.78,"CPM_TOTAL":5426,"PROMEDIO_CONSUMO":4870,"ALMACEN":4047,"OOAD":9439,"SALDOS_CENTRAL":521214,"PCT_EJERCIDO":76.7,"RECETAS_NEGADAS":0.0,"COMPRA_EMERGENTE":0.0,"PIEZAS_RECIBIDAS":23087.0,"PIEZAS_REMISIONADAS":20533.0,"PIEZAS_INCUMPLIDAS":0.0}];
+
+let filteredData = [...RAW_DATA];
+let currentPage = 1;
+const pageSize = 20;
+
+// ─── UTILITIES ───
+const fmt = n => Number(n||0).toLocaleString('es-MX');
+const fmtPct = n => Number(n||0).toFixed(1) + '%';
+const fmtMoney = n => '$' + Number(n||0).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+function progClass(p) {
+  if (p === 'Antirretrovirales') return 'arv';
+  if (p === 'Centro de Mezclas') return 'cdm';
+  return 'onc';
+}
+function nivelClass(n) {
+  if (n === 'Primer nivel') return 'n1';
+  if (n === 'Segundo nivel') return 'n2';
+  return 'n3';
+}
+function pctColor(v) {
+  if (v >= 80) return '#059669';
+  if (v >= 50) return '#F59E0B';
+  return '#EF4444';
+}
+
+// ─── TABS ───
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.closest('.tab-btn').classList.add('active');
+}
+
+// ─── DATE ───
+document.getElementById('fecha-hoy').textContent = new Date().toLocaleDateString('es-MX', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+// ─── CHARTS ───
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { labels: { font: { family: 'Barlow', size: 12 }, color: '#334155' } } }
+};
+
+// Donut
+new Chart(document.getElementById('chartDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Centro de Mezclas (125)', 'GF-Oncológicos (64)', 'Antirretrovirales (21)'],
+    datasets: [{ data: [125, 64, 21], backgroundColor: ['#9D174D', '#92400E', '#1D4ED8'], borderWidth: 3, borderColor: '#fff' }]
+  },
+  options: { ...chartDefaults, cutout: '62%', plugins: { ...chartDefaults.plugins, tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw + ' claves' } } } }
+});
+
+// Bar flujo
+new Chart(document.getElementById('chartBar1'), {
+  type: 'bar',
+  data: {
+    labels: ['Antirretrovirales', 'Centro de Mezclas', 'GF-Oncológicos'],
+    datasets: [
+      { label: 'Piezas Recibidas', data: [3518, 589027, 75518], backgroundColor: '#3B82F6' },
+      { label: 'Piezas Remisionadas', data: [2164, 674141, 85542], backgroundColor: '#10B981' },
+      { label: 'Piezas Incumplidas', data: [767, 132770, 7401], backgroundColor: '#EF4444' }
+    ]
+  },
+  options: { ...chartDefaults, scales: { x: { ticks: { font: { size: 11 } } }, y: { ticks: { font: { size: 11 }, callback: v => Number(v).toLocaleString('es-MX') } } }, plugins: { ...chartDefaults.plugins, tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + Number(ctx.raw).toLocaleString('es-MX') } } } }
+});
+
+// Recetas negadas
+new Chart(document.getElementById('chartNegadas'), {
+  type: 'bar',
+  data: {
+    labels: ['Antirretrovirales', 'Centro de Mezclas', 'GF-Oncológicos'],
+    datasets: [{ label: 'Recetas Negadas', data: [54, 2326, 2105], backgroundColor: ['#1D4ED8', '#BE185D', '#B45309'], borderRadius: 6 }]
+  },
+  options: { ...chartDefaults, indexAxis: 'y', plugins: { ...chartDefaults.plugins, legend: { display: false } }, scales: { x: { ticks: { font: { size: 11 }, callback: v => Number(v).toLocaleString('es-MX') } } } }
+});
+
+// % Ejercido
+new Chart(document.getElementById('chartEjercido'), {
+  type: 'bar',
+  data: {
+    labels: ['Antirretrovirales', 'Centro de Mezclas', 'GF-Oncológicos'],
+    datasets: [{ label: '% Ejercido Prom.', data: [61.7, 57.5, 55.6], backgroundColor: ['#1D4ED8', '#BE185D', '#B45309'], borderRadius: 6 }]
+  },
+  options: { ...chartDefaults, scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%', font: { size: 11 } } } }, plugins: { ...chartDefaults.plugins, legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.raw.toFixed(1) + '%' } } } }
+});
+
+// Top incumplidas
+const topIncData = RAW_DATA.filter(d => d.PIEZAS_INCUMPLIDAS > 0).sort((a, b) => b.PIEZAS_INCUMPLIDAS - a.PIEZAS_INCUMPLIDAS).slice(0, 10);
+new Chart(document.getElementById('chartTopInc'), {
+  type: 'bar',
+  data: {
+    labels: topIncData.map(d => d.DESCRIPCION.substring(0, 30) + '…'),
+    datasets: [{ label: 'Piezas Incumplidas', data: topIncData.map(d => d.PIEZAS_INCUMPLIDAS), backgroundColor: topIncData.map((_, i) => `hsl(${0 + i * 8}, 75%, ${45 + i * 2}%)`), borderRadius: 4 }]
+  },
+  options: { ...chartDefaults, indexAxis: 'y', plugins: { ...chartDefaults.plugins, legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + Number(ctx.raw).toLocaleString('es-MX') + ' piezas', title: ctx => topIncData[ctx[0].dataIndex].DESCRIPCION.substring(0, 60) } } }, scales: { x: { ticks: { font: { size: 11 }, callback: v => Number(v).toLocaleString('es-MX') } }, y: { ticks: { font: { size: 11 } } } } }
+});
+
+// Top negadas
+const topNegData = RAW_DATA.filter(d => d.RECETAS_NEGADAS > 0).sort((a, b) => b.RECETAS_NEGADAS - a.RECETAS_NEGADAS).slice(0, 10);
+new Chart(document.getElementById('chartTopNeg'), {
+  type: 'bar',
+  data: {
+    labels: topNegData.map(d => d.DESCRIPCION.substring(0, 30) + '…'),
+    datasets: [{ label: 'Recetas Negadas', data: topNegData.map(d => d.RECETAS_NEGADAS), backgroundColor: topNegData.map((_, i) => `hsl(${30 + i * 8}, 80%, ${40 + i * 2}%)`), borderRadius: 4 }]
+  },
+  options: { ...chartDefaults, indexAxis: 'y', plugins: { ...chartDefaults.plugins, legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + Number(ctx.raw).toLocaleString('es-MX') + ' recetas', title: ctx => topNegData[ctx[0].dataIndex].DESCRIPCION.substring(0, 60) } } }, scales: { x: { ticks: { font: { size: 11 }, callback: v => Number(v).toLocaleString('es-MX') } }, y: { ticks: { font: { size: 11 } } } } }
+});
+
+// Niveles
+new Chart(document.getElementById('chartNiveles'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Primer nivel (88)', 'Segundo nivel (120)', 'Tercer nivel (1)', 'Sin nivel (1)'],
+    datasets: [{ data: [88, 120, 1, 1], backgroundColor: ['#059669', '#2563EB', '#7C3AED', '#6B7280'], borderWidth: 3, borderColor: '#fff' }]
+  },
+  options: { ...chartDefaults, cutout: '55%' }
+});
+
+new Chart(document.getElementById('chartNivelesInc'), {
+  type: 'bar',
+  data: {
+    labels: ['Primer nivel', 'Segundo nivel', 'Tercer nivel', 'Sin nivel'],
+    datasets: [{ label: 'Piezas Incumplidas', data: [115483, 25416, 13, 26], backgroundColor: ['#059669', '#2563EB', '#7C3AED', '#6B7280'], borderRadius: 4 }]
+  },
+  options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, legend: { display: false } }, scales: { y: { ticks: { font: { size: 11 }, callback: v => Number(v).toLocaleString('es-MX') } } } }
+});
+
+// Top ejercido
+const topEjData = RAW_DATA.filter(d => d.CPM_TOTAL > 100).sort((a, b) => b.CPM_TOTAL - a.CPM_TOTAL).slice(0, 15);
+new Chart(document.getElementById('chartEjercidoTop'), {
+  type: 'bar',
+  data: {
+    labels: topEjData.map(d => d.DESCRIPCION.substring(0, 28) + '…'),
+    datasets: [{ label: '% Ejercido', data: topEjData.map(d => d.PCT_EJERCIDO), backgroundColor: topEjData.map(d => pctColor(d.PCT_EJERCIDO)), borderRadius: 4 }]
+  },
+  options: { ...chartDefaults, indexAxis: 'y', scales: { x: { min: 0, max: 100, ticks: { font: { size: 11 }, callback: v => v + '%' } }, y: { ticks: { font: { size: 11 } } } }, plugins: { ...chartDefaults.plugins, legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.raw.toFixed(1) + '%', title: ctx => topEjData[ctx[0].dataIndex].DESCRIPCION.substring(0, 60) } } } }
+});
+
+// Inventory bars
+function buildProgBars(containerId, field, colorFn) {
+  const progs = ['Antirretrovirales', 'Centro de Mezclas', 'GF-Oncológicos'];
+  const totals = progs.map(p => RAW_DATA.filter(d => d.PROGRAMA === p).reduce((s, d) => s + (d[field] || 0), 0));
+  const maxVal = Math.max(...totals);
+  const container = document.getElementById(containerId);
+  progs.forEach((p, i) => {
+    const pct = maxVal > 0 ? (totals[i] / maxVal * 100) : 0;
+    container.innerHTML += `<div class="prog-item">
+      <div class="prog-header"><span class="prog-name">${p}</span><span class="prog-pct">${fmt(totals[i])}</span></div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${pct}%;background:${colorFn(i)}"></div></div>
+    </div>`;
+  });
+}
+buildProgBars('almacenBars', 'ALMACEN', i => ['#1D4ED8', '#9D174D', '#B45309'][i]);
+buildProgBars('ooadBars', 'OOAD', i => ['#2563EB', '#BE185D', '#D97706'][i]);
+
+// Alerts
+function buildAlerts() {
+  const crit = RAW_DATA.filter(d => d.PIEZAS_INCUMPLIDAS >= 1000).sort((a, b) => b.PIEZAS_INCUMPLIDAS - a.PIEZAS_INCUMPLIDAS);
+  const critContainer = document.getElementById('alertsCriticas');
+  crit.forEach(d => {
+    critContainer.innerHTML += `<div class="alert-item danger">
+      <div class="alert-icon">🔴</div>
+      <div class="alert-body">
+        <div class="alert-title">${d.CLAVE} — ${d.DESCRIPCION.substring(0, 70)}…</div>
+        <div class="alert-desc">Programa: ${d.PROGRAMA} | Nivel: ${d.NIVEL} | <strong>Piezas incumplidas: ${fmt(d.PIEZAS_INCUMPLIDAS)}</strong> | Recibidas: ${fmt(d.PIEZAS_RECIBIDAS)} | % Ejercido: ${fmtPct(d.PCT_EJERCIDO)}</div>
+      </div>
+    </div>`;
+  });
+
+  const neg = RAW_DATA.filter(d => d.RECETAS_NEGADAS >= 50).sort((a, b) => b.RECETAS_NEGADAS - a.RECETAS_NEGADAS);
+  const negContainer = document.getElementById('alertsNegadas');
+  neg.forEach(d => {
+    negContainer.innerHTML += `<div class="alert-item warn-a">
+      <div class="alert-icon">🟡</div>
+      <div class="alert-body">
+        <div class="alert-title">${d.CLAVE} — ${d.DESCRIPCION.substring(0, 70)}…</div>
+        <div class="alert-desc">Programa: ${d.PROGRAMA} | Nivel: ${d.NIVEL} | <strong>Recetas negadas: ${fmt(d.RECETAS_NEGADAS)}</strong> | Piezas incumplidas: ${fmt(d.PIEZAS_INCUMPLIDAS)} | Compra emergente: ${fmt(d.COMPRA_EMERGENTE)}</div>
+      </div>
+    </div>`;
+  });
+}
+buildAlerts();
+
+// ─── TABLE ───
+function filterTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const prog = document.getElementById('filterPrograma').value;
+  const nivel = document.getElementById('filterNivel').value;
+  const sort = document.getElementById('filterSort').value;
+
+  filteredData = RAW_DATA.filter(d => {
+    const matchSearch = !search || d.CLAVE.toLowerCase().includes(search) || d.DESCRIPCION.toLowerCase().includes(search);
+    const matchProg = !prog || d.PROGRAMA === prog;
+    const matchNivel = !nivel || d.NIVEL === nivel;
+    return matchSearch && matchProg && matchNivel;
+  });
+
+  if (sort === 'inc_desc') filteredData.sort((a, b) => b.PIEZAS_INCUMPLIDAS - a.PIEZAS_INCUMPLIDAS);
+  else if (sort === 'neg_desc') filteredData.sort((a, b) => b.RECETAS_NEGADAS - a.RECETAS_NEGADAS);
+  else if (sort === 'pct_asc') filteredData.sort((a, b) => a.PCT_EJERCIDO - b.PCT_EJERCIDO);
+  else if (sort === 'pct_desc') filteredData.sort((a, b) => b.PCT_EJERCIDO - a.PCT_EJERCIDO);
+  else filteredData.sort((a, b) => a.CLAVE.localeCompare(b.CLAVE));
+
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const start = (currentPage - 1) * pageSize;
+  const slice = filteredData.slice(start, start + pageSize);
+
+  tbody.innerHTML = slice.map(d => {
+    const pct = d.PCT_EJERCIDO;
+    const pctBar = `<div class="mini-bar"><div class="mini-fill" style="width:${Math.min(pct,100)}%;background:${pctColor(pct)}"></div></div>`;
+    const incClass = d.PIEZAS_INCUMPLIDAS > 1000 ? 'num-red' : d.PIEZAS_INCUMPLIDAS > 0 ? 'num-amber' : '';
+    const negClass = d.RECETAS_NEGADAS > 100 ? 'num-red' : d.RECETAS_NEGADAS > 0 ? 'num-amber' : '';
+    return `<tr>
+      <td class="mono">${d.CLAVE}</td>
+      <td style="max-width:240px;white-space:normal;font-size:11px;line-height:1.4">${d.DESCRIPCION.substring(0, 90)}${d.DESCRIPCION.length > 90 ? '…' : ''}</td>
+      <td><span class="badge-prog ${progClass(d.PROGRAMA)}">${d.PROGRAMA.replace('Centro de Mezclas', 'Cto. Mezclas').replace('GF-Oncológicos', 'Oncológicos')}</span></td>
+      <td><span class="badge-nivel ${nivelClass(d.NIVEL)}">${d.NIVEL}</span></td>
+      <td class="mono">${fmtMoney(d.PRECIO)}</td>
+      <td class="mono">${fmt(d.CPM_TOTAL)}</td>
+      <td class="mono">${fmt(d.ALMACEN)}</td>
+      <td class="mono">${fmt(d.OOAD)}</td>
+      <td><div class="pct-cell">${pctBar}<span style="font-size:12px;font-weight:600;color:${pctColor(pct)}">${fmtPct(pct)}</span></div></td>
+      <td class="mono ${negClass}">${fmt(d.RECETAS_NEGADAS)}</td>
+      <td class="mono">${fmt(d.COMPRA_EMERGENTE)}</td>
+      <td class="mono">${fmt(d.PIEZAS_RECIBIDAS)}</td>
+      <td class="mono">${fmt(d.PIEZAS_REMISIONADAS)}</td>
+      <td class="mono ${incClass}">${fmt(d.PIEZAS_INCUMPLIDAS)}</td>
+    </tr>`;
+  }).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = filteredData.length;
+  const pages = Math.ceil(total / pageSize);
+  const pg = document.getElementById('pagination');
+  const info = document.getElementById('pageInfo');
+  info.textContent = `Mostrando ${Math.min((currentPage-1)*pageSize+1, total)}–${Math.min(currentPage*pageSize, total)} de ${total} registros`;
+
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Ant.</button>`;
+  const delta = 2;
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || (i >= currentPage - delta && i <= currentPage + delta)) {
+      html += `<button class="page-btn ${i===currentPage?'active-page':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (i === currentPage - delta - 1 || i === currentPage + delta + 1) {
+      html += `<span style="color:#94A3B8;padding:0 4px;">…</span>`;
+    }
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>Sig. ›</button>`;
+  pg.innerHTML = html;
+}
+
+function goPage(p) {
+  const pages = Math.ceil(filteredData.length / pageSize);
+  if (p < 1 || p > pages) return;
+  currentPage = p;
+  renderTable();
+  document.getElementById('panel-catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Initial render
+filterTable();
+</script>
+</body>
+</html>
